@@ -28,14 +28,14 @@ define module patches as
     // Resource guards run before user callbacks and before quadratic scans.
     let int write_limit = 0;
     for const write of writes do
-      write_limit = write_limit + 1;
+      set write_limit <- write_limit + 1;
       if write_limit > 1024; do
         return new PatchBatchResult<S>("too_many_writes", initial, 0);
       fi
     done
     let int reducer_limit = 0;
     for const reducer of reducers do
-      reducer_limit = reducer_limit + 1;
+      set reducer_limit <- reducer_limit + 1;
       if reducer_limit > 1024; do
         return new PatchBatchResult<S>("too_many_reducers", initial, 0);
       fi
@@ -51,7 +51,7 @@ define module patches as
       let int declared = 0;
       for const other of reducers do
         if other.channel == reducer.channel; do
-          declared = declared + 1;
+          set declared <- declared + 1;
         fi
       done
       if declared != 1; do
@@ -68,7 +68,7 @@ define module patches as
       let int write_count = 0;
       for const other of writes do
         if other.channel == write.channel; do
-          write_count = write_count + 1;
+          set write_count <- write_count + 1;
         fi
       done
       if write_count != 1; do
@@ -78,7 +78,7 @@ define module patches as
       let int reducer_count = 0;
       for const reducer of reducers do
         if reducer.channel == write.channel; do
-          reducer_count = reducer_count + 1;
+          set reducer_count <- reducer_count + 1;
         fi
       done
       if reducer_count == 0; do
@@ -94,8 +94,8 @@ define module patches as
     for const write of writes do
       for const reducer of reducers do
         if write.channel == reducer.channel; do
-          state = reducer.merge(state, write.change);
-          applied = applied + 1;
+          set state <- reducer.merge(state, write.change);
+          set applied <- applied + 1;
         fi
       done
     done

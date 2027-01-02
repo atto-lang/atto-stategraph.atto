@@ -46,7 +46,7 @@ define module graphbuilder as
       let bool found = false;
       for const node of self.nodes do
         if node.id == self.entry_point; do
-          found = true;
+          set found <- true;
         fi
       done
       if !found; do
@@ -58,7 +58,7 @@ define module graphbuilder as
           if edge.target != self.entry_point; do
             return "entry_mismatch";
           fi
-          start_count = start_count + 1;
+          set start_count <- start_count + 1;
         fi
       done
       if start_count != 1; do

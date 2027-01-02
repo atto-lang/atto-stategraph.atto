@@ -97,7 +97,7 @@ git ls-files --error-unmatch -- "$cycle" >/dev/null 2>&1 ||
 
 
 canonical=contracts/stategraph-portability/shared-canonical-then.ores
-canonical_sha=ad42a13d1542d8df6215bff42d056a489015c842
+canonical_sha=89b34e7bea0b0bfa404f12f39eedc7a4b093c08b
 [ -f "$canonical" ] && [ ! -L "$canonical" ] ||
   die "shared canonical if/then guest missing or symlinked"
 git ls-files --error-unmatch -- "$canonical" >/dev/null 2>&1 ||
