@@ -21,7 +21,9 @@ head=$original
 reset_fixture() {
   cd "$work/repo"
   git reset --hard -q "$original"
-  git clean -qfdx
+  # The case-collision probe deliberately enables core.ignorecase. On Linux
+  # an untracked SOURCE.atto can then survive a normal git clean.
+  git -c core.ignorecase=false clean -qfdx
   git show "$original:source.atto" >source.atto
   head=$original
 }
