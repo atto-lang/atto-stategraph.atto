@@ -45,7 +45,7 @@ grep -Fq '"guest_execution":' "$tmp/info" || die "compiler lacks guest_execution
 count=0
 printf 'SG_NATIVE_BEGIN source_sha=%s compiler_sha256=%s\n' "$head" "$digest"
 while IFS='|' read -r path expected || [ -n "$path" ]; do
-  case "$path" in '' | \#*) continue;; tests/native/*.ores) ;; *) die "bad manifest path";; esac
+  case "$path" in '' | \#*) continue;; tests/native/*.atto|tests/native/*.ores) ;; *) die "bad manifest path";; esac
   case "$path" in *[!a-z0-9./-]*) die "bad filename characters";; esac
   case "$expected" in '' | *[!a-z0-9:-]*) die "bad expected output";; esac
   [ -f "$path" ] && [ ! -L "$path" ] || die "case is missing or symlink"
@@ -63,6 +63,6 @@ while IFS='|' read -r path expected || [ -n "$path" ]; do
   cmp -s "$tmp/actual" "$tmp/expected" || die "NATIVE_OUTPUT_FAIL $path"
   printf 'SG_NATIVE_CASE_PASS path=%s blob=%s\n' "$path" "$(git rev-parse "HEAD:$path")"
 done <ci/native-cases.txt
-tracked="$(git ls-files 'tests/native/*.ores' | wc -l | tr -d ' ')"
+tracked="$(git ls-files 'tests/native/*.atto' 'tests/native/*.ores' | wc -l | tr -d ' ')"
 [ "$count" -eq 17 ] && [ "$tracked" -eq "$count" ] || die "manifest/source coverage mismatch"
 printf 'SG_NATIVE_PASS count=%s source_sha=%s compiler_sha256=%s\n' "$count" "$head" "$digest"

@@ -10,9 +10,9 @@ for p in src/stategraph.ores src/builder.ores src/patches.ores tests/native/buil
 done
 bad="$(git ls-files | grep -E '(^|/)(package(-lock)?\.json|[^/]+\.(py|pyi|ipynb|js|jsx|mjs|cjs|ts|tsx))$' || true)"
 [ -z "$bad" ] || fail "disallowed host implementation: $bad"
-[ "$(git ls-files 'tests/native/*.ores' | wc -l | tr -d ' ')" -eq 17 ] || fail "native case drift"
-[ "$(grep -c '^tests/native/.*\.ores|' ci/native-cases.txt)" -eq 17 ] || fail "manifest case drift"
-if git grep -nE 'child_process|require\(|eval\(|node:|npm run' -- '*.ores'; then
-  fail "host-execution escape in Oreslang source"
+[ "$(git ls-files 'tests/native/*.atto' 'tests/native/*.ores' | wc -l | tr -d ' ')" -eq 17 ] || fail "native case drift"
+[ "$(grep -Ec '^tests/native/.*\.(atto|ores)\|' ci/native-cases.txt)" -eq 17 ] || fail "manifest case drift"
+if git grep -nE 'child_process|require\(|eval\(|node:|npm run' -- '*.atto' '*.ores'; then
+  fail "host-execution escape in AttoLang source"
 fi
 printf '%s\n' 'SG_SOURCE_POLICY_PASS (source-only; no native guest claims)'
