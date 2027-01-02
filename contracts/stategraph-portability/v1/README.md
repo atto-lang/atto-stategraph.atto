@@ -121,7 +121,7 @@ stepful compiler and guest evidence on their updated PR heads.
 The additional shared source `contracts/stategraph-portability/shared-canonical-then.ores`
 uses both canonical `if condition then ... fi` and legacy `if condition; do`
 for guards and scalar state transitions. Git blob:
-`ad42a13d1542d8df6215bff42d056a489015c842` across StateGraph,
+`89b34e7bea0b0bfa404f12f39eedc7a4b093c08b` across StateGraph,
 Java and LLVM. LLVM PR #1268 patches both native parser paths and requires a
 real LLVM/Clang guest exit 42, while Java PR #2415 requires the same source
 on the JVM. LLVM additionally asserts that `if x = y then` emits no IR.

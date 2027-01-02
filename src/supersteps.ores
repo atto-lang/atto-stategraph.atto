@@ -170,7 +170,7 @@ define pub class SuperstepGraph<S> as
     for let i = 0; i < self.edges.size(); i++ do
       val GraphEdge edge = self.edges.get(i);
       if edge.source == "__start__" then
-        has_entry = true;
+        set has_entry <- true;
       else
         if !self.has_node(edge.source) then return false; fi
       fi
@@ -202,7 +202,7 @@ define pub class SuperstepGraph<S> as
       if edge.source == "__start__" then
         let bool duplicate = false;
         for let j = 0; j < entry.size(); j++ do
-          if entry.get(j) == edge.target then duplicate = true; fi
+          if entry.get(j) == edge.target then set duplicate <- true; fi
         done
         if !duplicate then entry.add(edge.target); fi
       fi
@@ -253,7 +253,7 @@ define pub class SuperstepGraph<S> as
         val StatePatch<S> patch = patches.get(p);
         for let w = 0; w < patch.size(); w++ do
           val GraphWrite<S> update = patch.at(w);
-          candidate = update.apply(candidate);
+          set candidate <- update.apply(candidate);
         done
       done
 
@@ -265,13 +265,13 @@ define pub class SuperstepGraph<S> as
         for let e = 0; e < self.edges.size(); e++ do
           val GraphEdge edge = self.edges.get(e);
           if edge.source == source then
-            routed = true;
+            set routed <- true;
             if edge.target == "__end__" then
-              reached_end = true;
+              set reached_end <- true;
             else
               let bool present = false;
               for let j = 0; j < next_frontier.size(); j++ do
-                if next_frontier.get(j) == edge.target then present = true; fi
+                if next_frontier.get(j) == edge.target then set present <- true; fi
               done
               if !present then next_frontier.add(edge.target); fi
             fi
@@ -280,21 +280,21 @@ define pub class SuperstepGraph<S> as
         for let b = 0; b < self.branches.size(); b++ do
           val GraphBranch<S> branch = self.branches.get(b);
           if branch.source == source then
-            routed = true;
+            set routed <- true;
             val String chosen = branch.choose(self.copy_state(candidate));
             let bool allowed = false;
             for let j = 0; j < branch.allowed_targets.size(); j++ do
-              if chosen == branch.allowed_targets.get(j) then allowed = true; fi
+              if chosen == branch.allowed_targets.get(j) then set allowed <- true; fi
             done
             if !allowed then
               return new GraphResult<S>(false, 6, self.copy_state(current), step, frontier);
             fi
             if chosen == "__end__" then
-              reached_end = true;
+              set reached_end <- true;
             else
               let bool present = false;
               for let j = 0; j < next_frontier.size(); j++ do
-                if next_frontier.get(j) == chosen then present = true; fi
+                if next_frontier.get(j) == chosen then set present <- true; fi
               done
               if !present then next_frontier.add(chosen); fi
             fi
@@ -310,14 +310,14 @@ define pub class SuperstepGraph<S> as
         return new GraphResult<S>(false, 9, self.copy_state(current), step, frontier);
       fi
       // Publish only after ALL patches and routing decisions validate.
-      current = candidate;
+      set current <- take! candidate;
       if reached_end then
         return new GraphResult<S>(true, 0, self.copy_state(current), step + 1, next_frontier);
       fi
       if next_frontier.size() == 0 then
         return new GraphResult<S>(false, 8, self.copy_state(current), step + 1, next_frontier);
       fi
-      frontier = next_frontier;
+      set frontier <- take! next_frontier;
     done
     return new GraphResult<S>(false, 7, self.copy_state(current), max_steps, frontier);
   }

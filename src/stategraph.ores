@@ -43,14 +43,14 @@ define module sg as
       // Bound construction work before quadratic duplicate/edge scans.
       let int registered_nodes = 0;
       for const registered of self.nodes do
-        registered_nodes = registered_nodes + 1;
+        set registered_nodes <- registered_nodes + 1;
         if registered_nodes > 1024; do
           return "too_many_nodes";
         fi
       done
       let int registered_edges = 0;
       for const route of self.edges do
-        registered_edges = registered_edges + 1;
+        set registered_edges <- registered_edges + 1;
         if registered_edges > 8192; do
           return "too_many_edges";
         fi
@@ -64,7 +64,7 @@ define module sg as
         let int count = 0;
         for const other of self.nodes do
           if other.id == node.id; do
-            count = count + 1;
+            set count <- count + 1;
           fi
         done
         if count != 1; do
@@ -77,7 +77,7 @@ define module sg as
         let int outgoing = 0;
         for const edge of self.edges do
           if edge.source == node.id; do
-            outgoing = outgoing + 1;
+            set outgoing <- outgoing + 1;
           fi
         done
         if outgoing == 0; do
@@ -90,7 +90,7 @@ define module sg as
           return "reserved_edge";
         fi
         if edge.source == "START"; do
-          start_edges = start_edges + 1;
+          set start_edges <- start_edges + 1;
         else
           if !self.has_node(edge.source); do
             return "unknown_source";
@@ -130,14 +130,14 @@ define module sg as
           let bool executed = false;
           for const node of self.nodes do
             if node.id == cursor; do
-              candidate = node.apply(cursor, state);
-              executed = true;
+              set candidate <- node.apply(cursor, state);
+              set executed <- true;
             fi
           done
           if !executed; do
             return new RunResult<S>("unknown_node", state, steps, cursor);
           fi
-          steps = steps + 1;
+          set steps <- steps + 1;
         fi
 
         let int matches = 0;
@@ -145,8 +145,8 @@ define module sg as
         for const edge of self.edges do
           if edge.source == cursor; do
             if edge.predicate(candidate); do
-              matches = matches + 1;
-              next = edge.target;
+              set matches <- matches + 1;
+              set next <- edge.target;
             fi
           fi
         done
@@ -159,8 +159,8 @@ define module sg as
         fi
 
         // No partial state is exposed on invalid routing.
-        state = candidate;
-        cursor = next;
+        set state <- take! candidate;
+        set cursor <- next;
       }
 
       return new RunResult<S>("completed", state, steps, "END");
